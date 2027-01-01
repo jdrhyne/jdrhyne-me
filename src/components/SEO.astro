@@ -2,7 +2,7 @@
 export interface Props {
   title?: string;
   description?: string;
-  image?: string;
+  image?: { src: string; height: number; alt?: string };
   type?: 'website' | 'article';
   publishedTime?: string;
   canonical?: string;
@@ -14,7 +14,7 @@ import { SITE_TITLE, SITE_DESCRIPTION, config } from '../config';
 const {
   title = SITE_TITLE,
   description = SITE_DESCRIPTION,
-  image = '/twitter-card.png',
+  image = { src: '/twitter-card.png', height: 600 },
   type = 'website',
   publishedTime,
   canonical,
@@ -23,7 +23,7 @@ const {
 const pageTitle = title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`;
 const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site);
 // Add version to image URL for cache busting
-const imageURL = new URL(image + '?v=2', Astro.site);
+const imageURL = new URL(image.src + '?v=2', Astro.site);
 ---
 
 <title>{pageTitle}</title>
@@ -38,7 +38,7 @@ const imageURL = new URL(image + '?v=2', Astro.site);
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:image" content={imageURL} />
 <meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="600" />
+<meta property="og:image:height" content={String(image.height)} />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:site_name" content={SITE_TITLE} />
 {publishedTime && <meta property="article:published_time" content={publishedTime} />}
@@ -49,7 +49,7 @@ const imageURL = new URL(image + '?v=2', Astro.site);
 <meta name="twitter:title" content={pageTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageURL} />
-<meta name="twitter:image:alt" content={`${config.author.name} - ${description}`} />
+<meta name="twitter:image:alt" content={image.alt ?? `${config.author.name} - ${description}`} />
 
 <meta name="robots" content="index, follow" />
 <meta name="googlebot" content="index, follow" />

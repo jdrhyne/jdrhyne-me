@@ -1,31 +1,30 @@
 ---
+import '@fontsource/jost/latin-400.css';
+import '@fontsource/jost/latin-400-italic.css';
+import '@fontsource/jost/latin-500.css';
 import '../styles/global.css';
-import Header from './Header.astro';
-import Footer from './Footer.astro';
 import SEO from './SEO.astro';
 import Analytics from '@vercel/analytics/astro';
 
 export interface Props {
   title: string;
   description?: string;
-  image?: string;
+  image?: { src: string; height: number; alt?: string };
   type?: 'website' | 'article';
   publishedTime?: string;
   canonical?: string;
+  dark?: boolean;
 }
 
-const { title, description, image, type, publishedTime, canonical } = Astro.props;
+const { title, description, image, type, publishedTime, canonical, dark = false } = Astro.props;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class:list={{ dark }}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
     <SEO
       title={title}
       description={description}
@@ -34,22 +33,10 @@ const { title, description, image, type, publishedTime, canonical } = Astro.prop
       publishedTime={publishedTime}
       canonical={canonical}
     />
+    <slot name="head" />
   </head>
   <body>
-    <div class="site">
-      <Header />
-      <main><slot /></main>
-      <Footer />
-    </div>
+    <slot />
     <Analytics />
   </body>
 </html>
-
-<style>
-  .site {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 3rem 1.5rem;
-  }
-  main { padding: 2rem 0; }
-</style>
