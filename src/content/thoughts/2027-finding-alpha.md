@@ -16,7 +16,7 @@ Last January I wrote a [blog post](/thoughts/meet-brosef-how-ai-learned-to-work-
 
 One of the things on that list was analyzing and restructuring my Google Ads campaigns. What I find particularly funny rereading it a year later is that I spent more time explaining how I kept my Mac awake than I did explaining whether I made any money off the changes.
 
-I think quite a few of us are going to spend 2027 figuring out the answer to some version of that question.
+I think quite a few of us are going to spend 2027 figuring out the answer to some version of that question. So without further ado, here's my predictions for 2027.
 
 ![An excerpt from my January 11, 2026 post listing what Brosef worked on during the birthday party.](/images/2027-finding-alpha/brosef.png)
 
@@ -64,7 +64,7 @@ If a local model keeps screwing up a particular type of invoice, I can keep corr
 
 The ability to use proprietary data to train, fine-tune and evaluate specialist models that outperform generalists on the things a particular business does all day long is going to be incredibly valuable.
 
-In 2024, [Harvey and Voyage](https://www.harvey.ai/blog/harvey-partners-with-voyage-to-build-custom-legal-embeddings) trained an embedding model on U.S. case law and examples of which cases legal experts considered relevant to particular questions. Harvey reported getting nearly 25% less irrelevant material in the top results on its own legal search task compared with the next best off-the-shelf models it tested.
+In 2024, [Harvey, a customer of ours, partnered with Voyage](https://www.harvey.ai/blog/harvey-partners-with-voyage-to-build-custom-legal-embeddings) and trained an embedding model on U.S. case law and examples of which cases legal experts considered relevant to particular questions. Harvey reported getting nearly 25% less irrelevant material in the top results on its own legal search task compared with the next best off-the-shelf models it tested.
 
 ![Harvey’s 2024 comparison of six embedding models on its legal retrieval task. Source: Harvey and Voyage AI.](/images/2027-finding-alpha/harvey.png)
 
@@ -88,15 +88,15 @@ I think software companies will start looking a lot more like commodity business
 
 I suspect if you actually asked your B2B customers, quite a few would tell you those were the reasons they purchased it in the first place.
 
-## What’s a Spanish lesson worth to Tesla?
+## What’s a German lesson worth to Tesla?
 
-I’d love to get in my car and have my personal agent pick up where we left off yesterday teaching me Spanish. It knows what I’m struggling with, how long we have before I get to my destination and when I’m coming up on a particularly complicated intersection and it should probably shut the hell up for a minute.
+I’d love to get in my car and have my personal agent pick up where we left off yesterday teaching me German. It knows what I’m struggling with, how long we have before I get to my destination and when I’m coming up on a particularly complicated intersection and it should probably shut the hell up for a minute.
 
 I want the same agent I was talking to in my house five minutes ago. I just want it to be able to interact with the navigation system, microphones and displays in my car. How good of an experience can a third party build if Tesla gets to decide which of those things it has access to?
 
-How much would you spend acquiring me as a customer for your Spanish language learning app? How much would Tesla spend giving me that exact same experience if it marginally increased the probability that the next car I purchased was a Tesla?
+How much would you spend acquiring me as a customer for your language learning app? How much would Tesla spend giving me that exact same experience if it marginally increased the probability that the next car I purchased was a Tesla?
 
-I’m increasingly bullish on companies like Apple, Tesla and SpaceX that own the hardware and software stack. I’m curious to see how far Google, NVIDIA and OpenAI move up or down that stack in 2027. I suspect I’ll switch models considerably more frequently than I switch cars.
+I’m increasingly bullish on companies like Apple, Tesla and SpaceX that own the hardware and software stack from top to bottom. I’m curious to see how far Google, NVIDIA and OpenAI move up or down that stack in 2027. I suspect I’ll switch models considerably more frequently than I switch cars, computers, or GPUs.
 
 ## So where the hell is my alpha?
 
@@ -106,8 +106,8 @@ I have very little confidence that most of what I’m doing with agents today wi
 
 [Back in May](/thoughts/experience-was-a-time-advantage-ai-is-compressing-time) I wrote about how much of what we call experience is a function of the number and quality of the feedback loops we’ve had the opportunity to run. I think we’ll start putting a lot more emphasis on teaching people mental models, critical thinking and how to tell when they’re wrong.
 
-Where do you get your first few thousand at-bats if we automate most of the work we used to give someone coming out of school? And what happens to someone who’s perfectly happy being good at their job and has absolutely no desire to spend their evenings figuring out how to reinvent it? I’ll save that for another article.
+Where do you get your first few thousand at-bats if we automate most of the work we used to give someone coming out of school? And what happens to someone who’s perfectly happy being good at their job and has absolutely no desire to spend their evenings figuring out how to reinvent it? It's a great topic and one I’ll save for another article.
 
-What can you do with AI today that you think will still give you a competitive advantage in December? I’m trying to figure out what happens when everyone bidding against me on Google Ads has an equally capable agent and can run just as many experiments as I can.
+What can you do with AI today that you think will still give you a competitive advantage in December? These are my predictions for 2027. It'll be fun to look back on this article in a year.
 
-**I have a sneaking suspicion Google is going to do just fine.**
+**I have a sneaking suspicion Google, OpenAI, Anthropic, Nvidia, SpaceX, Apple, Amazon and Meta are going to do just fine.**
