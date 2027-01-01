@@ -1,49 +1,99 @@
 ---
+import Header from '../components/Header.astro';
 import Layout from '../components/Layout.astro';
 import { config } from '../config';
 ---
 
 <Layout title="About" description={`About ${config.author.name}`}>
-  <h1>ABOUT</h1>
+  <Header link={{ href: '/', label: 'Essays' }} />
 
-  <p>
-    I’m Jonathan Rhyne — Co-founder &amp; CEO of <a href="https://nutrient.io">Nutrient</a>
-    (formerly PSPDFKit). We build document infrastructure for developers and the
-    systems they’re now building with AI.
-  </p>
+  <main>
+    <h1>
+      I’m Jonathan Rhyne, <span class="whole">co-founder</span> and CEO of <a href="https://nutrient.io">Nutrient</a>
+      <span class="aside">(formerly PSPDFKit)</span>.
+    </h1>
 
-  <p>
-    I left a law career to build software, started PSPDFKit in 2014, and have spent
-    the last decade obsessed with one question: how do you build products people can
-    trust when the underlying systems keep changing?
-  </p>
+    <div class="pair">
+      <nav aria-label="Contact">
+        <a class="quiet" href={`mailto:${config.social.email}`}>Get in touch</a>
+        <a class="quiet" href={config.social.linkedin}>LinkedIn</a>
+        <a class="quiet" href={config.social.github}>GitHub</a>
+        <a class="quiet" href={config.social.twitter}>X</a>
+      </nav>
 
-  <p>
-    These days that means living at the intersection of documents, workflow automation,
-    and agentic AI — OCR, extraction, redaction, signatures, orchestration, and the
-    accountability layer between model output and real-world decisions.
-  </p>
+      <div class="bio">
+        <p>We build document infrastructure for developers and the systems they’re now building with AI.</p>
+        <p>
+          I left a law career to build software, started PSPDFKit in 2014, and have spent the last decade obsessed with
+          one question: how do you build products people can trust when the underlying systems keep changing?
+        </p>
+        <p>
+          These days that means living at the intersection of documents, workflow automation, and agentic AI — OCR,
+          extraction, redaction, signatures, orchestration, and the accountability layer between model output and
+          real-world decisions.
+        </p>
+        <p>
+          I write about what’s working, what’s hype, and what actually survives production. If there’s a recurring theme
+          in my work, it’s this: autonomy can be delegated; accountability can’t.
+        </p>
+        <p>Based in Raleigh, NC. Dad. Builder. Soccer, astrophotography, Leica.</p>
+      </div>
+    </div>
+  </main>
 
-  <p>
-    I write about what’s working, what’s hype, and what actually survives production.
-    If there’s a recurring theme in my work, it’s this: autonomy can be delegated;
-    accountability can’t.
-  </p>
-
-  <p>
-    Based in Raleigh, NC. Dad. Builder. Soccer, astrophotography, Leica.
-  </p>
-
-  <hr />
-
-  <p>
-    <a href={config.social.github}>GitHub</a> ·
-    <a href={config.social.linkedin}>LinkedIn</a> ·
-    <a href={config.social.twitter}>X</a> ·
-    <a href={`mailto:${config.social.email}`}>Get in touch</a>
-  </p>
+  <section class="band night" aria-label="The moon tonight" hidden>
+    <p><span class="large">The moon tonight</span><span id="phase"></span></p>
+    <div class="disc"><canvas id="moon" aria-hidden="true"></canvas></div>
+  </section>
 </Layout>
 
+<script>
+  import { describePhase, phaseAt } from '../lib/phase';
+  import { createMoon } from '../scripts/moon';
+
+  const tonight = new Date();
+  tonight.setHours(21, 0, 0, 0);
+  const phase = phaseAt(tonight);
+
+  const moon = await createMoon(document.querySelector<HTMLCanvasElement>('#moon')!);
+  moon.show(phase);
+  document.querySelector('#phase')!.textContent = describePhase(phase);
+  document.querySelector<HTMLElement>('.band')!.hidden = false;
+</script>
+
 <style>
-  h1 { margin-bottom: 2rem; }
+  h1 {
+    max-width: 1260px;
+    padding: 236px 40px 128px;
+    font-size: clamp(38px, 5.3vw, 88px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  h1 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; }
+  h1 a:hover { text-decoration-thickness: 2px; }
+  .whole { white-space: nowrap; }
+  .aside { color: #757575; }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    padding: 0 40px 144px;
+  }
+  nav { display: flex; flex-direction: column; align-items: flex-start; line-height: 44px; }
+  .bio { max-width: 620px; font-size: 21px; line-height: 1.58; }
+  .bio p + p { margin-top: 26px; }
+
+  .band[hidden] { display: none; }
+  .band .large { display: block; }
+  #phase { display: block; margin-top: 20px; color: var(--muted); }
+  .disc { width: min(100%, 520px); }
+
+  @media (max-width: 820px) {
+    h1 { padding: 132px 20px 72px; }
+    .pair { grid-template-columns: minmax(0, 1fr); row-gap: 28px; padding: 0 20px 80px; }
+    nav { order: 2; }
+    .bio { font-size: 19px; }
+  }
 </style>

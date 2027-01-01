@@ -1,69 +1,198 @@
 ---
+import Header from '../components/Header.astro';
 import Layout from '../components/Layout.astro';
-import { getCollection } from 'astro:content';
+import Title from '../components/Title.astro';
 import { config } from '../config';
+import { getPosts } from '../lib/posts';
 
-const allPosts = await getCollection('thoughts');
-const sortedPosts = allPosts.sort((a, b) => 
-  new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
-
-const latestPost = sortedPosts[0];
-const olderPosts = sortedPosts.slice(1);
-
-const { Content } = await latestPost.render();
+const posts = await getPosts();
+const latest = posts[0];
 ---
 
-<Layout title={config.title} description={config.description}>
-  {latestPost && (
-    <article class="latest">
-      <time>{new Date(latestPost.data.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time>
-      <div class="content">
-        <Content />
-      </div>
-      <a href={`/thoughts/${latestPost.slug}`} class="permalink">Permalink →</a>
-    </article>
-  )}
+<Layout title={config.title} description={config.description} dark>
+  <link slot="head" rel="preload" href="/moon/surface.webp" as="fetch" crossorigin />
+  <Header home link={{ href: '/about', label: 'About' }} />
 
-  {olderPosts.length > 0 && (
-    <section class="older">
-      <h3>OLDER POSTS</h3>
-      {olderPosts.map(post => (
-        <a href={`/thoughts/${post.slug}`} class="post">
-          <span class="title">{post.data.title}</span>
-          <span class="date">{new Date(post.data.date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
-        </a>
-      ))}
-    </section>
-  )}
+  <div class="split">
+    <main>
+      <ul>
+        {posts.map((post, i) => (
+          <li>
+            <a
+              class:list={['row', { on: i === 0 }]}
+              href={post.href}
+              data-phase={post.phase.toFixed(4)}
+              data-date={post.date}
+              data-moon={post.moon}
+            >
+              <span class="year">{post.year !== posts[i - 1]?.year && post.year}</span>
+              <span class="large"><Title text={post.title} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </main>
+
+    <aside class="sky" aria-label="Moon on the day of publication">
+      <div class="disc">
+        <canvas id="moon" role="img" aria-label={latest.moon}></canvas>
+        <noscript><img src={`/moon/${latest.slug}-840.webp`} alt={latest.moon} width="840" height="840" /></noscript>
+      </div>
+      <p class="caption"><span id="date">{latest.date}</span><br /><span id="phase">{latest.moon}</span></p>
+    </aside>
+  </div>
+
+  <footer>
+    <p>Every essay carries the moon from the day it was published.</p>
+    <nav aria-label="Elsewhere">
+      <a class="quiet" href={config.social.github}>GitHub</a>
+      <a class="quiet" href={config.social.twitter}>X</a>
+      <a class="quiet" href="/rss.xml">RSS</a>
+    </nav>
+  </footer>
 </Layout>
 
+<script>
+  import { createMoon } from '../scripts/moon';
+
+  const rows = [...document.querySelectorAll<HTMLAnchorElement>('.row')];
+  const sky = document.querySelector<HTMLElement>('.sky')!;
+  const canvas = document.querySelector<HTMLCanvasElement>('#moon')!;
+  const date = document.querySelector('#date')!;
+  const phase = document.querySelector('#phase')!;
+  const phaseOf = (row: HTMLElement) => Number(row.dataset.phase);
+
+  let current = rows[0];
+  let moon: Awaited<ReturnType<typeof createMoon>> | undefined;
+
+  function select(row: HTMLAnchorElement) {
+    if (row === current) return;
+    current.classList.remove('on');
+    row.classList.add('on');
+    current = row;
+    date.textContent = row.dataset.date!;
+    phase.textContent = row.dataset.moon!;
+    canvas.setAttribute('aria-label', row.dataset.moon!);
+    moon?.turn(phaseOf(row), 1100);
+  }
+
+  // The reading point slides from the top of the list to the bottom as the page scrolls, so every essay gets a turn.
+  function follow() {
+    const { scrollTop, scrollHeight } = document.scrollingElement!;
+    const box = sky.getBoundingClientRect();
+    const top = box.width > innerWidth * 0.9 ? box.bottom : 0;
+    const range = scrollHeight - innerHeight;
+    const y = top + (range > 4 ? (scrollTop / range) * (innerHeight - top) : 0);
+    const distance = (row: HTMLElement) => {
+      const { top, bottom } = row.getBoundingClientRect();
+      return Math.max(top - y, y - bottom, 0);
+    };
+    select(rows.reduce((best, row) => (distance(row) < distance(best) ? row : best)));
+  }
+
+  addEventListener('scroll', follow, { passive: true });
+  let pointer = '';
+  for (const row of rows) {
+    row.addEventListener('focus', () => select(row));
+    row.addEventListener('mousemove', (event) => {
+      // Scrolling moves rows under a still pointer. Only real movement counts.
+      const position = `${event.clientX},${event.clientY}`;
+      if (position !== pointer) select(row);
+      pointer = position;
+    });
+  }
+
+  moon = await createMoon(canvas);
+  // Opening: the light arrives from a new moon, once per visit.
+  let seen = true;
+  try {
+    seen = sessionStorage.getItem('moonrise') === 'seen';
+    sessionStorage.setItem('moonrise', 'seen');
+  } catch {
+    // Storage can be blocked. Skip the opening.
+  }
+  if (seen) moon.show(phaseOf(current));
+  else moon.turn(phaseOf(current), 2200);
+</script>
+
 <style>
-  .latest { margin: 1.5rem 0; }
-  .latest time { 
-    font-size: 0.85rem; 
-    color: var(--gray); 
-    display: block; 
-    margin-bottom: 0.5rem;
-  }
+  .split { display: flex; align-items: flex-start; }
+  main { width: 54%; padding: 244px 0 200px 40px; }
+  ul { list-style: none; }
 
-  .content { 
-    margin-bottom: 1.5rem;
-  }
-
-  .permalink { font-size: 0.9rem; color: var(--gray); text-decoration: none; }
-  .permalink:hover { color: var(--black); }
-
-  .older { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--light); }
-  .older h3 { font-size: 0.8rem; margin-bottom: 1rem; color: var(--gray); font-weight: 700; letter-spacing: 0.02em; }
-
-  .post {
-    display: flex;
-    justify-content: space-between;
+  .row {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
     align-items: baseline;
-    padding: 0.6rem 0;
-    text-decoration: none;
+    padding: 17px 0;
+    color: #6a6a6a;
+    transition: color 0.5s;
   }
-  .post:hover .title { text-decoration: underline; }
-  .date { font-size: 0.85rem; color: var(--gray); }
+  .row.on { color: #fff; }
+  .year { color: var(--muted); }
+
+  .sky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 46%;
+    height: min(100vh, 1000px);
+    padding: 72px 40px;
+    overflow: clip; /* The tilted canvas has corners that stick out past the disc. */
+  }
+  .disc { width: min(100%, 78vh, 760px); }
+  .caption {
+    position: absolute;
+    right: 40px;
+    bottom: 40px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  #phase { color: var(--muted); }
+
+  footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 40px;
+    padding: 40px;
+    line-height: 44px;
+    background: #000;
+  }
+  footer p { color: var(--muted); }
+  footer nav { display: flex; gap: 28px; }
+
+  @media (max-width: 820px) {
+    .split { flex-direction: column-reverse; }
+    main { width: 100%; padding: 28px 20px 72px; }
+    .row { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+    .year:empty { display: none; }
+    .sky {
+      top: -104px;
+      z-index: 1;
+      flex-direction: column;
+      width: 100%;
+      height: auto;
+      padding: 124px 20px 20px;
+      background: #000;
+    }
+    .disc { width: min(64vw, 32vh, 340px); }
+    .caption { position: static; margin-top: 16px; text-align: center; }
+    footer { padding: 28px 20px 36px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row { transition: none; }
+  }
 </style>
+
+<noscript>
+  <style is:inline>
+    #moon { display: none; }
+    .row:hover { color: #fff; }
+  </style>
+</noscript>

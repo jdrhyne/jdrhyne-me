@@ -1,57 +1,178 @@
 ---
+import '@fontsource/jetbrains-mono/latin-400.css';
+import type { GetStaticPaths } from 'astro';
+import Header from '../../components/Header.astro';
 import Layout from '../../components/Layout.astro';
+import Title from '../../components/Title.astro';
+import { litSide } from '../../lib/phase';
+import { getPosts } from '../../lib/posts';
 
-export async function getStaticPaths() {
-  const posts = await Astro.glob('../../content/thoughts/*.md');
-  return posts.map(post => ({
-    params: { slug: post.file.split('/').pop()?.replace('.md', '') },
-    props: { post }
-  }));
-}
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post, i) => {
+    const older = posts[i + 1];
+    return {
+      params: { slug: post.slug },
+      props: {
+        post,
+        next: older ? { label: 'Previous essay', post: older } : { label: 'Next essay', post: posts[i - 1] },
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
 
-const { post } = Astro.props;
-const { frontmatter, Content } = post;
+const { post, next } = Astro.props;
+const { Content } = await post.entry.render();
+const large = `/moon/${post.slug}-1400.webp`;
+const small = `/moon/${post.slug}-840.webp`;
 ---
 
-<Layout 
-  title={frontmatter.title} 
-  description={frontmatter.description}
-  image={frontmatter.image}
+<Layout
+  title={post.entry.data.title}
+  description={post.entry.data.description}
+  image={{ src: `/og/${post.slug}.png`, height: 630, alt: `${post.title}. ${post.moon}.` }}
   type="article"
-  publishedTime={frontmatter.date}
+  publishedTime={post.entry.data.date.toISOString()}
 >
-  <article class="post">
-    <time>{new Date(frontmatter.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+  <div class="night"><Header link={{ href: '/about', label: 'About' }} /></div>
 
-    <div class="content"><Content /></div>
+  <main>
+    <div class="cover night">
+      <div class:list={['disc', litSide(post.phase)]}>
+        <img
+          src={large}
+          srcset={`${small} 840w, ${large} 1400w`}
+          sizes="(max-width: 820px) 104vw, 76vw"
+          width="1400"
+          height="1400"
+          alt={post.moon}
+          fetchpriority="high"
+        />
+      </div>
+      <h1><Title text={post.title} /></h1>
+      <p><time datetime={post.entry.data.date.toISOString()}>{post.date}</time><br /><span>{post.moon}</span></p>
+    </div>
 
-    <hr />
-    <footer><a href="/thoughts">← All posts</a></footer>
-  </article>
+    <article><Content /></article>
+  </main>
+
+  {next.post && (
+    <a class="band night" href={next.post.href}>
+      <span>
+        <span class="label">{next.label}, {next.post.date}</span>
+        <span class="large"><Title text={next.post.title} /></span>
+      </span>
+      <span class="disc next">
+        <img src={`/moon/${next.post.slug}-840.webp`} width="840" height="840" alt="" loading="lazy" />
+      </span>
+    </a>
+  )}
 </Layout>
 
 <style>
-  .post {
-    max-width: 75ch;
+  .cover {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: min(100vh, 900px);
+    padding: 120px 40px 40px;
+    overflow: hidden;
+  }
+  .cover h1 {
+    position: relative;
+    width: 52%;
+    font-size: clamp(40px, 5.3vw, 88px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .cover p { position: relative; margin-top: 36px; }
+  .cover p span { color: var(--muted); }
+
+  /* The title always sits on the left, so the lit part of the moon goes on the right. */
+  .cover .disc { position: absolute; }
+  .cover .disc img { max-width: none; border-radius: 50%; }
+  .cover .left { left: 49%; top: -90px; width: max(1080px, 76vw); }
+  .cover .right { right: -3vw; top: 118px; width: 76vw; }
+  .cover .full { left: 50%; top: 118px; width: 64vw; }
+  .cover .full ~ h1 { width: 46%; }
+
+  .band { align-items: center; }
+  .label { display: block; margin-bottom: 20px; color: var(--muted); }
+  .band .large { display: block; }
+  .next { display: block; width: min(100%, 420px); }
+
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 104px;
+    padding: 128px 0 136px;
+    font-size: 21px;
+    line-height: 1.58;
+    overflow-wrap: break-word;
   }
 
-  time { 
-    font-size: 0.85rem; 
-    color: var(--gray); 
-    display: block; 
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.01em;
+  /* Everything below styles the rendered Markdown. */
+  article :global(section) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    padding: 0 40px;
   }
-
-  .content { 
-    margin-bottom: 2rem;
+  article :global(section > div) { grid-column: 2; max-width: 620px; }
+  article :global(section > div > * + *) { margin-top: 26px; }
+  article :global(h2) {
+    max-width: 520px;
+    font-size: clamp(30px, 2.9vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
+  article :global(h3) { font-size: inherit; font-weight: 500; line-height: 1.35; }
+  article :global(section > div > h3:not(:first-child)) { margin-top: 48px; }
+  article :global(section > div > h3 + *) { margin-top: 10px; }
 
-  .content :global(h1:first-child) {
-    margin-top: 0;
+  article :global(a) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  article :global(a:hover) { text-decoration-thickness: 2px; }
+
+  article :global(:is(ul, ol)) { padding-left: 1.15em; }
+  article :global(li + li) { margin-top: 12px; }
+  article :global(li::marker) { color: var(--muted); }
+  article :global(li > :is(ul, ol)) { margin-top: 12px; }
+
+  article :global(blockquote) {
+    font-size: clamp(28px, 2.4vw, 38px);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
+  article :global(hr) { width: 64px; border: 0; border-top: 1px solid; }
+  article :global(section > div > hr) { margin: 52px 0; }
 
-  footer { padding-top: 1rem; }
-  footer a { color: var(--gray); text-decoration: none; font-size: 0.9rem; }
-  footer a:hover { color: var(--black); }
+  article :global(img) { width: 100%; height: auto; }
+  article :global(p:has(> img:only-child) + p:has(> em:only-child)) {
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  article :global(p:has(> img:only-child) + p > em) { font-style: normal; }
+
+  article :global(code) { padding: 0.15em 0.35em; font: 0.82em/1.6 'JetBrains Mono', ui-monospace, monospace; background: #f3f3f3; }
+  article :global(pre) { padding: 24px; overflow-x: auto; font-size: 17px; background: #f3f3f3 !important; }
+  article :global(pre code) { padding: 0; background: none; }
+
+  @media (max-width: 820px) {
+    .cover { min-height: 0; padding: calc(104vw + 112px) 20px 32px; }
+    .cover h1, .cover .full ~ h1 { width: auto; }
+    .cover .left { left: 26vw; top: 96px; width: 104vw; }
+    .cover .right { left: -30vw; right: auto; top: 96px; width: 104vw; }
+    .cover .full { left: 20px; top: 112px; width: calc(100vw - 40px); }
+    .cover:has(.full) { padding-top: calc(100vw + 112px); }
+
+    article { gap: 72px; padding: 80px 0 88px; font-size: 19px; }
+    article :global(section) { grid-template-columns: minmax(0, 1fr); row-gap: 22px; padding: 0 20px; }
+    article :global(section > div) { grid-column: 1; }
+  }
 </style>

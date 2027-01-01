@@ -1,0 +1,13 @@
+---
+// Keeps hyphenated words such as “Decision-Making” on one line.
+interface Props {
+  text: string;
+}
+const words = Astro.props.text.split(' ');
+---
+
+{words.map((word, i) => <Fragment>{i > 0 && ' '}{word.includes('-') ? <span class="whole">{word}</span> : word}</Fragment>)}
+
+<style>
+  .whole { white-space: nowrap; }
+</style>
